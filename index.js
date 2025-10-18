@@ -5,28 +5,34 @@ const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 
 const app = express();
+
+// Middleware
 app.use(express.json());
 
 // Routes
 app.use("/api/auth", authRoutes);
 
-// Root health check
-app.get("/", (req, res) => res.send("OK"));
+ app.get("/", (req, res) => res.send("It's working!"));
 
-// DB + server
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/authdb";
 
-mongoose
-  .connect(MONGODB_URI, { useNewUrlParser: true, useUnifiedTopology: true })
+ 
+  mongoose
+  .connect(MONGODB_URI)
   .then(() => {
-    console.log("MongoDB connected");
+    console.log("✅ MongoDB connected");
     app.listen(PORT, () =>
-      console.log(`Server running on http://localhost:${PORT}`)
+      console.log(`🚀 Server running at http://localhost:${PORT}`)
     );
   })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
+  .catch((error) => {
+    console.error("❌ MongoDB connection error:", error.message);
     process.exit(1);
   });
+
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled rejection:", err.message);
+  process.exit(1);
+});
